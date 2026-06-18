@@ -3,67 +3,53 @@ const cors = require('cors');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors()); // Permite que Unity se conecte sin bloqueos de seguridad
+app.use(cors()); // Evita bloqueos de seguridad en Unity al consultar la web
 
-// Base de datos simulada en memoria
+// El estado de tu fábrica estructurado exactamente igual que tus clases de C#
 let factoryState = {
     modoFabrica: "AUTOMATICO",
     alarma: false,
-    nivelEnergia: 80,
-    puerta: { estado: "ABIERTA", ultimoAcceso: "API" },
-    prensa: { estado: "TRABAJANDO", ciclos: 12, error: false },
-    generador: { estado: "NORMAL", consumo: 35 }
+    nivelEnergia: 80, 
+    puerta: { estado: "ABIERTA", ultimoAcceso: "API CONTROL" },
+    prensa: { estado: "TRABAJANDO", ciclos: 24, error: false },
+    generador: { estado: "NORMAL", consumo: 35.5 }
 };
 
-// Endpoint de comprobación básica
 app.get('/', (req, res) => {
-    res.send('API Digital Twin funcionando correctamente');
+    res.send('API del Gemelo Digital activa y funcionando.');
 });
 
-// Endpoint principal para leer el estado
+// Endpoint principal que lee tu Unity de forma constante
 app.get('/factory', (req, res) => {
     res.json(factoryState);
 });
 
-// Endpoint para activar modo NORMAL
+// Endpoint para simular Modo Normal
 app.get('/factory/normal', (req, res) => {
     factoryState = {
         modoFabrica: "AUTOMATICO",
         alarma: false,
-        nivelEnergia: 80,
-        puerta: { estado: "ABIERTA", ultimoAcceso: "API" },
-        prensa: { estado: "TRABAJANDO", ciclos: 12, error: false },
-        generador: { estado: "NORMAL", consumo: 35 }
+        nivelEnergia: 85,
+        puerta: { estado: "ABIERTA", ultimoAcceso: "PANEL AUTOMÁTICO" },
+        prensa: { estado: "TRABAJANDO", ciclos: 42, error: false },
+        generador: { estado: "NORMAL", consumo: 38.2 }
     };
-    res.json({ mensaje: "Cambiado a modo NORMAL", estado: factoryState });
+    res.json({ mensaje: "Fábrica restablecida a modo Normal", estado: factoryState });
 });
 
-// Endpoint para activar modo BAJO CONSUMO
-app.get('/factory/low-energy', (req, res) => {
-    factoryState = {
-        modoFabrica: "BAJO_CONSUMO",
-        alarma: false,
-        nivelEnergia: 40,
-        puerta: { estado: "ABIERTA", ultimoAcceso: "API" },
-        prensa: { estado: "TRABAJANDO", ciclos: 18, error: false },
-        generador: { estado: "BAJO CONSUMO", consumo: 20 }
-    };
-    res.json({ mensaje: "Cambiado a modo BAJO CONSUMO", estado: factoryState });
-});
-
-// Endpoint para activar modo CRÍTICO
+// Endpoint para simular Estado Crítico / Emergencia
 app.get('/factory/critical', (req, res) => {
     factoryState = {
         modoFabrica: "EMERGENCIA",
         alarma: true,
-        nivelEnergia: 15,
-        puerta: { estado: "BLOQUEADA", ultimoAcceso: "DENEGADO" },
-        prensa: { estado: "ERROR", ciclos: 18, error: true },
-        generador: { estado: "CRITICO", consumo: 10 }
+        nivelEnergia: 12,
+        puerta: { estado: "BLOQUEADA", ultimoAcceso: "SISTEMA BLOQUEO" },
+        prensa: { estado: "ERROR", ciclos: 50, error: true },
+        generador: { estado: "FALLO", consumo: 8.1 }
     };
-    res.json({ mensaje: "¡ALERTA! Cambiado a modo CRÍTICO", estado: factoryState });
+    res.json({ mensaje: "¡ALERTA EMITIDA! Fábrica en estado crítico", estado: factoryState });
 });
 
 app.listen(PORT, () => {
-    console.log(`Servidor ejecutándose en el puerto ${PORT}`);
+    console.log(`Servidor escuchando comandos en el puerto ${PORT}`);
 });
